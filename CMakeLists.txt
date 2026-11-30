@@ -1,7 +1,15 @@
 
+cmake_minimum_required(VERSION 3.5)
+
 project(Atomic)
 
-cmake_minimum_required(VERSION 3.3)
+# The engine and its vendored third-party libraries are written for C++11.
+# Modern GCC (11+) defaults to gnu++17, which removed features this codebase
+# relies on (std::auto_ptr, std::bind1st/std::ptr_fun, std::binary_function,
+# throw(), std::pointer_to_unary_function). Pin the standard to C++11 for every
+# target so the build is reproducible on current Linux toolchains.
+set(CMAKE_CXX_STANDARD 11)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(ATOMIC_SOURCE_DIR ${Atomic_SOURCE_DIR})
 set(CMAKE_MODULE_PATH ${ATOMIC_SOURCE_DIR}/Build/CMake/Modules)

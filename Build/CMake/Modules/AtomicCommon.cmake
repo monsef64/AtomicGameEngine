@@ -23,10 +23,15 @@
 include(CMakeParseArguments)
 
 # Source environment
-execute_process(COMMAND env OUTPUT_VARIABLE ENVIRONMENT)
-string(REGEX REPLACE "=[^\n]*\n?" ";" ENVIRONMENT "${ENVIRONMENT}")
+# Dump the environment so relevant variables (ATOMIC_*, CMAKE_*, platform
+# flags) can be imported below. The result variable must NOT be named
+# "ENVIRONMENT": that is a reserved keyword for execute_process (used to set
+# the command's environment), and CMake >= 4.0 rejects it as the OUTPUT_VARIABLE
+# value with "missing required value".
+execute_process(COMMAND "env" OUTPUT_VARIABLE ATOMIC_ENVIRONMENT)
+string(REGEX REPLACE "=[^\n]*\n?" ";" ATOMIC_ENVIRONMENT "${ATOMIC_ENVIRONMENT}")
 set(IMPORT_ATOMIC_VARIABLES_FROM_ENV LINUX APPLE IOS ANDROID WEB)
-foreach(key ${ENVIRONMENT})
+foreach(key ${ATOMIC_ENVIRONMENT})
     list (FIND IMPORT_ATOMIC_VARIABLES_FROM_ENV ${key} _index)
     if ("${key}" MATCHES "^(ATOMIC_|CMAKE_).+" OR ${_index} GREATER -1)
         if (NOT DEFINED ${key})

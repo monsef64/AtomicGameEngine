@@ -22,6 +22,8 @@
 
 #include "../IO/Log.h"
 
+#include <cstdio>
+
 #include "../Scene/Node.h"
 #include "../Script/ScriptComponent.h"
 #include "../Metrics/Metrics.h"

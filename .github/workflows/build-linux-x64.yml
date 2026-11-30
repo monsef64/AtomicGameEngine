@@ -1,0 +1,67 @@
+name: Build Linux x64
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Engine (Linux x64)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential \
+            cmake \
+            pkg-config \
+            libgtk-3-dev \
+            libasound2-dev \
+            libxrandr-dev \
+            libgl1-mesa-dev \
+            libglu1-mesa-dev
+
+      - name: Verify toolchain
+        run: |
+          cmake --version
+          gcc --version | head -1
+          g++ --version | head -1
+          node --version
+          pkg-config --modversion gtk+-3.0
+
+      - name: Configure (Release, Linux x64)
+        run: |
+          cmake -S . -B build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DATOMIC_WEBVIEW=OFF \
+            -DATOMIC_DEV_BUILD=0
+
+      - name: Build
+        run: |
+          cmake --build build --parallel
+
+      - name: Verify build outputs
+        run: |
+          test -f build/Source/AtomicPlayer/Application/AtomicPlayer
+          test -f Artifacts/Build/AtomicTool/AtomicTool
+          test -f build/Source/Tools/PackageTool/PackageTool
+          ls -la build/Source/AtomicPlayer/Application/AtomicPlayer
+          ls -la Artifacts/Build/AtomicTool/AtomicTool
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: atomic-linux-x64
+          path: |
+            build/Source/AtomicPlayer/Application/AtomicPlayer
+            build/Source/Tools/PackageTool/PackageTool
+            Artifacts/Build/AtomicTool/AtomicTool
+            Artifacts/Build/Source/Generated
+          if-no-files-found: error

@@ -22,6 +22,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 #include "../Container/Str.h"
 #include "../Core/Thread.h"
 #include "../Core/Timer.h"
